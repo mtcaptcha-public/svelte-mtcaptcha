@@ -1,6 +1,6 @@
 {
   "name": "svelte-mtcaptcha",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Official Svelte plugin for MTCaptcha. Renders the widget in Svelte apps and verifies tokens on the server.",
   "author": "MTCaptcha Public",
   "license": "MIT",
