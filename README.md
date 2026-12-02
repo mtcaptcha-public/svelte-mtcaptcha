@@ -1,3 +1,5 @@
+![MTCaptcha](https://www.mtcaptcha.com/brand/logo.svg)
+
 # svelte-mtcaptcha
 
 Svelte MTCaptcha component for SvelteKit and Vite Svelte apps. [MTCaptcha](https://www.mtcaptcha.com/) protects forms against spam and automated abuse. Use it on login, registration, forgot password, comments, contact forms, and any custom form.
@@ -64,7 +66,7 @@ Create a site key in the [MTCaptcha Admin Console](https://admin.mtcaptcha.com/)
   <MTCaptcha
     bind:this={captcha}
     sitekey="YOUR_SITE_KEY"
-    action="login.submit"
+    action="login"
     verifiedCallback={onVerified}
     verifyexpiredCallback={() => (token = null)}
     errorCallback={(state) => console.error(state.statusDesc)}
@@ -77,7 +79,9 @@ The component injects the MTCaptcha scripts once and renders a `div.mtcaptcha` a
 
 ## Server verification
 
-Keep `MTCAPTCHA_PRIVATE_KEY` on the server. Do not expose it to the browser.
+Keep the private key on the server. Do not expose it to the browser.
+
+Full CheckToken parameter details: [Validate Token (With Private Key)](https://docs.mtcaptcha.com/dev-guide-validate-token).
 
 ```ts
 import { verifyMTCaptchaToken } from 'svelte-mtcaptcha/server';
@@ -85,7 +89,8 @@ import { verifyMTCaptchaToken } from 'svelte-mtcaptcha/server';
 export async function POST({ request }) {
   const body = (await request.json()) as { verifiedToken?: string };
   const result = await verifyMTCaptchaToken({
-    privateKey: process.env.MTCAPTCHA_PRIVATE_KEY ?? '',
+    // Use your private key from the MTCaptcha Admin Console
+    privateKey: 'YOUR_PRIVATE_KEY',
     token: body.verifiedToken ?? '',
   });
 
@@ -95,11 +100,11 @@ export async function POST({ request }) {
 
 | Option | Description |
 | --- | --- |
-| `privateKey` | Site private key. Required. |
-| `token` | Verified token from the widget. Required. |
-| `explicitAcl` | When `true`, calls `service2.mtcaptcha.com` for firewall rules that need fixed IPs. |
-| `tokenExpireMiniSec` | Integer from 1 to 1200. Extends token lifetime only past the default. |
-| `tokenDuplicateCallMaxCount` | Integer from 1 to 20. Allows more than one CheckToken call per token. |
+| `privateKey` | The shared PrivateKey secret between your server and MTCaptcha. Required. See [Validate Token](https://docs.mtcaptcha.com/dev-guide-validate-token). |
+| `token` | The VerifiedToken string. Required. See [Validate Token](https://docs.mtcaptcha.com/dev-guide-validate-token). |
+| `explicitAcl` | For server-side environments that require explicit firewall ACLs for outbound traffic. When `true`, CheckToken uses [`service2.mtcaptcha.com`](https://docs.mtcaptcha.com/dev-guide-validate-token), which allows explicit IP addresses. |
+| `tokenExpireMiniSec` | Sets the minimum expiration time (TTL) in seconds for the Verified-Token, which effectively allows the token to be valid for longer than the default 60–120 seconds. Applied only if larger than the default MTCaptcha expiration time. Integer, max 1200 (20 minutes). See [optional parameters](https://docs.mtcaptcha.com/dev-guide-validate-token#checktoken-api-optional-parameters). |
+| `tokenDuplicateCallMaxCount` | Sets the duplicate call threshold from the default of a single (one) CheckToken call per token to multiple. Integer, max 20. See [optional parameters](https://docs.mtcaptcha.com/dev-guide-validate-token#checktoken-api-optional-parameters). |
 
 Import `svelte-mtcaptcha/server` only from API routes or backend handlers. The helpers throw if they run in the browser.
 
